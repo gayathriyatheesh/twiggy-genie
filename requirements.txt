@@ -2,5 +2,5 @@ fastapi
 uvicorn[standard]
 pg8000
 python-dotenv
-mcp
+mcp>=2,<3
 pytest

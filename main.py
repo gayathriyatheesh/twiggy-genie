@@ -90,3 +90,6 @@ def login(body: Login):
 @app.get("/api/me")
 def me(user: dict = Depends(current_user)):
     return {k: user[k] for k in ("diet", "allergens", "city", "address", "budget")}
+
+from commerce_api import build_router
+app.include_router(build_router(current_user))
