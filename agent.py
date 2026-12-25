@@ -14,8 +14,6 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel
 
 load_dotenv()
-LLM_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1") + "/chat/completions"
-MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 MCP_URL = os.getenv("MCP_URL", f"http://127.0.0.1:{os.getenv('PORT', '8000')}/mcp")
 YES = re.compile(r"\s*(yes|yes please|y|yeah|yep|ok|okay|sure|confirm|place (the )?order|haan|ha)[\s.!]*", re.I)
 PROMPT = """You are Genie, Twiggy's food ordering assistant. Reply briefly, in the user's language style (English or Hinglish).
@@ -36,19 +34,56 @@ class Chat(BaseModel):
     message: str
 
 
+def providers():
+    """(base_url, key, model), tried in order: LLM_* first, then Groq."""
+    found = []
+    if os.getenv("LLM_API_KEY"):
+        found.append((os.environ["LLM_BASE_URL"], os.environ["LLM_API_KEY"], os.environ["LLM_MODEL"]))
+    if os.getenv("GROQ_API_KEY"):
+        found.append(("https://api.groq.com/openai/v1", os.environ["GROQ_API_KEY"],
+                      os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")))
+    return found
+
+
+def adapt(messages, base_url):
+    """Gemini needs a thought signature on every tool call; Groq rejects that extra field."""
+    gemini = "generativelanguage" in base_url
+    out = []
+    for m in messages:
+        if m.get("tool_calls"):
+            calls = []
+            for c in m["tool_calls"]:
+                extra = c.get("extra_content")
+                c = {k: c[k] for k in ("id", "type", "function")}
+                if gemini:   # Google's documented placeholder for calls another model made
+                    c["extra_content"] = extra or {"google": {"thought_signature": "skip_thought_signature_validator"}}
+                calls.append(c)
+            m = {**m, "tool_calls": calls}
+        out.append(m)
+    return out
+
+
 async def ask_llm(messages, tools):
-    key = os.getenv("LLM_API_KEY") or os.environ["GROQ_API_KEY"]
-    body = {"model": MODEL, "messages": messages, "tools": tools, "temperature": 0.2}
-    async with httpx2.AsyncClient(timeout=60) as http:
-        for attempt in range(3):
-            r = await http.post(LLM_URL, json=body, headers={"Authorization": f"Bearer {key}"})
-            if r.status_code == 200:
-                return r.json()["choices"][0]["message"]
-            wait = float(r.headers.get("retry-after", 2))
-            if r.status_code not in (400, 429, 500, 503) or wait > 30 or attempt == 2:
-                break
-            await asyncio.sleep(wait)
-    raise RuntimeError(f"The AI model is unavailable right now (error {r.status_code}). Try again shortly.")
+    error = "no API key set"
+    async with httpx2.AsyncClient(timeout=45) as http:
+        for attempt in range(2):
+            wait = 2.0
+            for base_url, key, model in providers():
+                body = {"model": model, "messages": adapt(messages, base_url), "tools": tools}
+                try:
+                    r = await http.post(base_url.rstrip("/") + "/chat/completions", json=body,
+                                        headers={"Authorization": f"Bearer {key}"})
+                except httpx2.HTTPError as e:
+                    error = type(e).__name__
+                    continue
+                if r.status_code == 200:
+                    return r.json()["choices"][0]["message"]
+                error = f"error {r.status_code}"
+                print("llm error:", model, r.status_code, r.text[:300])
+                wait = max(wait, float(r.headers.get("retry-after", 2)))
+            if attempt == 0:
+                await asyncio.sleep(min(wait, 20))
+    raise RuntimeError(f"The AI model is unavailable right now ({error}). Try again shortly.")
 
 
 async def call(mcp, name, args):
@@ -141,7 +176,7 @@ async def run_turn(token, user, message):
 def build_agent_router(current_user):
     router = APIRouter()
 
-    @router.get("/")
+    @router.api_route("/", methods=["GET", "HEAD"])   # HEAD for uptime monitors
     def page():
         return FileResponse("static/index.html")
 
