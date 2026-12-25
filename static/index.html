@@ -1,38 +1,489 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie</title>
 <style>
-:root{color-scheme:dark;--bg:#0e1116;--card:#171b23;--line:#2a303c;--text:#e8eaf0;--dim:#8b93a3;--accent:#ff7a3d}
-body{margin:0;font:15px system-ui;background:var(--bg);color:var(--text)}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}header b{font-size:19px;margin-right:auto}
-.badge,.pill{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--dim)}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-button{cursor:pointer}.go{background:var(--accent);border-color:var(--accent);color:#17100c;font-weight:600}button:disabled{opacity:.5}
-#auth{max-width:320px;margin:40px auto;display:grid;gap:8px;padding:0 16px}
-#app{display:none;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1100px;margin:auto;padding:16px}
-@media(max-width:720px){#app{grid-template-columns:1fr}}
-#log{height:calc(100vh - 190px);overflow:auto;display:flex;flex-direction:column;gap:10px}
-.msg,.card{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:85%;align-self:flex-start}
-.me{align-self:flex-end;background:#3a2418;border-color:#5a3522}details{font-size:12px;color:var(--dim)}summary{cursor:pointer}details code{word-break:break-all}
-.row{display:flex;gap:8px;margin-top:10px}#msg{flex:1}aside .card{max-width:none;margin-bottom:10px}
-.dots{animation:blink 1s infinite;color:var(--dim)}@keyframes blink{50%{opacity:.2}}
+  :root {
+    color-scheme: dark;
+    --bg: #0e1116;
+    --card: #171b23;
+    --line: #2a303c;
+    --text: #e8eaf0;
+    --dim: #8b93a3;
+    --accent: #ff7a3d
+  }
+
+  body {
+    margin: 0;
+    font: 15px system-ui;
+    color: var(--text);
+    background-color: #12100e;
+    background-image: linear-gradient(rgba(18, 16, 14, 0.85), rgba(18, 16, 14, 0.90)), url('https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  header b {
+    font-size: 19px;
+    margin-right: auto
+  }
+
+  #badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center
+  }
+
+  .badge,
+  .pill {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap
+  }
+
+  .badge-veg {
+    color: #2ecc71;
+    background: rgba(46, 204, 113, 0.14);
+    border-color: rgba(46, 204, 113, 0.45);
+    box-shadow: 0 0 10px rgba(46, 204, 113, 0.22)
+  }
+
+  .badge-diet-alt {
+    color: #ff8252;
+    background: rgba(255, 107, 53, 0.14);
+    border-color: rgba(255, 107, 53, 0.45);
+    box-shadow: 0 0 10px rgba(255, 107, 53, 0.2)
+  }
+
+  .badge-allergen {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.22)
+  }
+
+  .badge-city {
+    color: #93c5fd;
+    background: rgba(96, 165, 250, 0.13);
+    border-color: rgba(96, 165, 250, 0.42);
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.2)
+  }
+
+  .badge-budget {
+    color: #f5b041;
+    background: rgba(245, 176, 65, 0.14);
+    border-color: rgba(245, 176, 65, 0.45);
+    box-shadow: 0 0 10px rgba(245, 176, 65, 0.22)
+  }
+
+  .badge-shield {
+    color: #1abc9c;
+    background: rgba(26, 188, 156, 0.14);
+    border-color: rgba(26, 188, 156, 0.48);
+    box-shadow: 0 0 10px rgba(26, 188, 156, 0.24)
+  }
+
+  input,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px
+  }
+
+  button {
+    cursor: pointer
+  }
+
+  .go {
+    background: #ff6b35;
+    border-color: #ff6b35;
+    color: #17100c;
+    font-weight: 700;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(255, 107, 53, 0.32);
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .14s ease
+  }
+
+  .go:hover:not(:disabled) {
+    background: #ff8252;
+    border-color: #ff8252;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.45);
+    transform: translateY(-1px)
+  }
+
+  button:disabled {
+    opacity: .5
+  }
+
+  #auth {
+    max-width: 320px;
+    margin: 40px auto;
+    display: grid;
+    gap: 8px;
+    padding: 0 16px
+  }
+
+  #app {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 16px
+  }
+
+  @media(max-width:720px) {
+    #app {
+      grid-template-columns: 1fr
+    }
+  }
+
+  #log {
+    height: calc(100vh - 190px);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .msg,
+  .card {
+    white-space: pre-wrap;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 14px;
+    max-width: 85%;
+    align-self: flex-start
+  }
+
+  .me {
+    align-self: flex-end;
+    background: #3a2418;
+    border-color: #5a3522
+  }
+
+  details {
+    font-size: 12px;
+    color: var(--dim)
+  }
+
+  summary {
+    cursor: pointer
+  }
+
+  details code {
+    word-break: break-all
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px
+  }
+
+  #msg {
+    flex: 1
+  }
+
+  aside .card {
+    max-width: none;
+    margin-bottom: 10px
+  }
+
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    white-space: normal;
+    border-color: rgba(255, 107, 53, 0.38);
+    box-shadow: 0 2px 14px rgba(255, 107, 53, 0.14)
+  }
+
+  .loader-emoji {
+    font-size: 19px;
+    display: inline-block;
+    animation: foodBounce .75s ease-in-out infinite alternate
+  }
+
+  .loader-caption {
+    font-size: 13.5px;
+    color: #f3ece6;
+    animation: captionFade .35s ease both
+  }
+
+  @keyframes foodBounce {
+    from {
+      transform: translateY(1px) rotate(-6deg)
+    }
+
+    to {
+      transform: translateY(-4px) rotate(6deg)
+    }
+  }
+
+  @keyframes captionFade {
+    from {
+      opacity: 0;
+      transform: translateY(4px)
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0)
+    }
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-top: 10px;
+    padding-bottom: 2px
+  }
+
+  .chips button {
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    white-space: nowrap
+  }
+
+  .track-card {
+    width: min(100%, 490px);
+    max-width: 94%;
+    white-space: normal;
+    padding: 14px 16px
+  }
+
+  .track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px
+  }
+
+  .track-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--text)
+  }
+
+  .track-status {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #ff8252;
+    background: rgba(255, 107, 53, 0.14);
+    border: 1px solid rgba(255, 107, 53, 0.45);
+    box-shadow: 0 0 10px rgba(255, 107, 53, 0.2)
+  }
+
+  .track-status.delivered {
+    color: #2ecc71;
+    background: rgba(46, 204, 113, 0.14);
+    border-color: rgba(46, 204, 113, 0.45);
+    box-shadow: 0 0 10px rgba(46, 204, 113, 0.22)
+  }
+
+  .track-status.cancelled {
+    color: #ff8a80;
+    background: rgba(255, 93, 93, 0.14);
+    border-color: rgba(255, 93, 93, 0.45);
+    box-shadow: none
+  }
+
+  .track-wrap {
+    position: relative;
+    padding-top: 24px;
+    margin: 6px 0 4px
+  }
+
+  .track-line {
+    position: absolute;
+    top: 29px;
+    left: 10%;
+    right: 10%;
+    height: 4px;
+    background: #2f3542;
+    border-radius: 999px
+  }
+
+  .track-fill {
+    height: 100%;
+    width: 0%;
+    background: #ff6b35;
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(255, 107, 53, 0.55);
+    transition: width .5s cubic-bezier(.22, .9, .32, 1)
+  }
+
+  .track-bike {
+    position: absolute;
+    top: -22px;
+    left: 0%;
+    font-size: 18px;
+    line-height: 1;
+    transform: translateX(-50%) scaleX(-1);
+    filter: drop-shadow(0 2px 6px rgba(255, 107, 53, 0.5));
+    transition: left .5s cubic-bezier(.22, .9, .32, 1);
+    pointer-events: none
+  }
+
+  .track-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative
+  }
+
+  .track-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.25;
+    color: var(--dim)
+  }
+
+  .track-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: #262c37;
+    border: 2px solid #434b5c;
+    transition: background .3s ease, border-color .3s ease, box-shadow .3s ease
+  }
+
+  .track-step.done {
+    color: #f3e9e2
+  }
+
+  .track-step.done .track-dot {
+    background: #ff6b35;
+    border-color: #ff8252;
+    box-shadow: 0 0 8px rgba(255, 107, 53, 0.5)
+  }
+
+  .track-step.active {
+    color: #ff8252;
+    font-weight: 700
+  }
+
+  .track-step.active .track-dot {
+    background: #ff6b35;
+    border-color: #ffd5c4;
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.24), 0 0 12px rgba(255, 107, 53, 0.72)
+  }
+
+  .track-cancel {
+    margin-top: 12px;
+    padding: 6px 12px;
+    font-size: 12.5px
+  }
 </style>
 <header><b>🧞 Twiggy Genie</b><span id="badges"></span></header>
 <div id="auth">
-<input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)">
-<small>New here? Fill these too, then Sign up.</small>
-<select id="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select>
-<select id="city"><option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Mumbai<option>Pune</select>
-<input id="allergens" placeholder="Allergens, e.g. peanut, dairy"><input id="address" placeholder="Address"><input id="budget" type="number" value="500">
-<button class="go" onclick="enter('login')">Log in</button><button onclick="enter('signup')">Sign up</button><span id="err"></span></div>
+  <input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)">
+  <small>New here? Fill these too, then Sign up.</small>
+  <select id="diet">
+    <option value="veg">Veg</option>
+    <option value="nonveg">Non-veg</option>
+    <option value="jain">Jain</option>
+    <option value="eggetarian">Eggetarian</option>
+  </select>
+  <select id="city">
+    <option>Bengaluru
+    <option>Chennai
+    <option>Delhi
+    <option>Hyderabad
+    <option>Mumbai
+    <option>Pune
+  </select>
+  <input id="allergens" placeholder="Allergens, e.g. peanut, dairy"><input id="address" placeholder="Address"><input
+    id="budget" type="number" value="500">
+  <button class="go" onclick="enter('login')">Log in</button><button onclick="enter('signup')">Sign up</button><span
+    id="err"></span>
+</div>
 <div id="app">
-<main><div id="log"></div><div class="row"><input id="msg" placeholder="Something spicy under ₹300"><button class="go" id="send" onclick="send()">Send</button></div></main>
-<aside><div class="card"><b>Cart</b><div id="cart">Empty</div></div><div id="past"></div></aside></div>
+  <main>
+    <div id="log"></div>
+    <div class="chips"><button onclick="$('msg').value='Spicy under ₹300';send()">🌶️ Spicy under ₹300</button><button
+        onclick="$('msg').value='Jain &amp; gluten-free';send()">🥗 Jain &amp; gluten-free</button><button
+        onclick="$('msg').value='Biryani craving';send()">🍛 Biryani craving</button><button
+        onclick="$('msg').value='Dessert under ₹150';send()">🍨 Dessert under ₹150</button></div>
+    <div class="row"><input id="msg" placeholder="Something spicy under ₹300"><button class="go" id="send"
+        onclick="send()">Send</button></div>
+  </main>
+  <aside>
+    <div class="card"><b>Cart</b>
+      <div id="cart">Empty</div>
+    </div>
+    <div id="past"></div>
+  </aside>
+</div>
 <script>
 let token,actions,busy=false; const $=id=>document.getElementById(id);
 function el(tag,text,cls,parent){const n=document.createElement(tag);n.textContent=text||'';n.className=cls||'';if(parent)parent.append(n);return n}
 const down=()=>$('log').scrollTop=$('log').scrollHeight;
-function say(text,cls){const n=el('div',text,'msg '+(cls||''),$('log'));down();return n}
+function say(text,cls){const t=(cls==='me'||!text)?text:String(text).replace(/Reply yes to place the order\./gi,'Click Confirm order below (or reply yes) to place the order.');const n=el('div',t,'msg '+(cls||''),$('log'));down();return n}
 const api=(url,body)=>fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
 function button(text,parent,fn,cls){const b=el('button',text,cls,parent);b.onclick=fn;return b}
+const loadingCaptions=[
+  {emoji:'🌶️',text:'Sniffing out the best deals nearby... 🌶️'},
+  {emoji:'🥜',text:'Checking with the chef for allergens... 🥜🚫'},
+  {emoji:'🍛',text:'Convincing the biryani to jump in your cart... 🍚'},
+  {emoji:'💸',text:'Double-checking your budget so your wallet stays happy... 💸'},
+  {emoji:'🛵',text:'Calculating the fastest route so it arrives hot... 🛵💨'},
+  {emoji:'🥘',text:'Tasting the spice levels... okay, virtually... 🔥'}
+];
+function createTyping(){
+  let i=Math.floor(Math.random()*loadingCaptions.length);
+  const wrap=el('div','','msg dots',$('log'));
+  const icon=el('span',loadingCaptions[i].emoji,'loader-emoji',wrap);
+  const cap=el('span',loadingCaptions[i].text,'loader-caption',wrap);
+  const timer=setInterval(()=>{
+    i=(i+1)%loadingCaptions.length;
+    icon.textContent=loadingCaptions[i].emoji;
+    cap.style.animation='none';
+    void cap.offsetWidth;
+    cap.textContent=loadingCaptions[i].text;
+    cap.style.animation='';
+  },2000);
+  wrap.stop=()=>{clearInterval(timer);wrap.remove()};
+  down();
+  return wrap;
+}
 async function enter(kind){
   const b={email:$('email').value,password:$('password').value};
   if(kind==='signup')Object.assign(b,{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value,
@@ -41,14 +492,22 @@ async function enter(kind){
   if(!r.ok){$('err').textContent=typeof j.detail==='string'?j.detail:'Check your details.';return}
   token=j.token;$('auth').style.display='none';$('app').style.display='grid';
   const me=await(await api('/api/me')).json();
-  [me.diet,'no '+(me.allergens.join(', ')||'allergens set'),me.city,'budget ₹'+me.budget,'🛡 confirms before ordering'].forEach(t=>el('span',t,'badge',$('badges')));
+  $('badges').replaceChildren();
+  const isVeg=me.diet==='veg'||me.diet==='jain';
+  [
+    [isVeg?'🌿 '+me.diet:'🍗 '+me.diet,isVeg?'badge-veg':'badge-diet-alt'],
+    ['🚫 no '+(me.allergens.join(', ')||'allergens set'),'badge-allergen'],
+    ['📍 '+me.city,'badge-city'],
+    ['💰 budget ₹'+me.budget,'badge-budget'],
+    ['🛡️ confirms before ordering','badge-shield']
+  ].forEach(([t,c])=>el('span',t,'badge '+c,$('badges')));
   const past=await history();
   if(past.length){const m=say(`Welcome back! Your usual from ${past[0].restaurant}?`);button('Reorder',el('div','','row',m),()=>reorder(past[0].order_id),'go')}
   else say('Hi! What would you like to eat?');
 }
 async function history(){
   const list=await(await api('/api/orders/recent')).json();$('past').replaceChildren();
-  for(const o of list){const c=el('div',`${o.restaurant}\n${o.items.map(i=>i.quantity+' x '+i.name).join(', ')}\n₹${o.total}`,'card',$('past'));button('Reorder',el('div','','row',c),()=>reorder(o.order_id))}
+  for(const o of list){const c=el('div',`${o.restaurant}\n${o.items.map(i=>i.quantity+' x '+i.name).join(', ')}\n₹${o.total}`,'card',$('past'));button('Reorder',el('div','','row',c),()=>reorder(o.order_id),'go')}
   return list;
 }
 function cart(c){$('cart').textContent=c.items.length?c.items.map(i=>i.quantity+' x '+i.name).join('\n')+'\nTotal ₹'+c.total:'Empty';$('cart').style.whiteSpace='pre-wrap'}
@@ -68,31 +527,52 @@ async function lines(response,onLine){
   for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const all=buf.split('\n');buf=all.pop();all.filter(Boolean).forEach(onLine)}
 }
 async function track(id){
-  const card=el('div','','card',$('log')),label=el('div','','',card);
-  const cancel=button('Cancel order',card,async()=>{const r=await api(`/api/orders/${id}/cancel`,{}),j=await r.json();say(r.ok?`Order #${id} cancelled.`:j.detail);if(r.ok){cancel.remove();history()}});
   const steps=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
+  const labels=['Placed','Accepted','Preparing','Out for Delivery','Delivered'];
+  const card=el('div','','card track-card',$('log'));
+  const head=el('div','','track-head',card);
+  el('div',`Order #${id}`,'track-title',head);
+  const badge=el('span','PLACED','track-status',head);
+  const wrap=el('div','','track-wrap',card);
+  const line=el('div','','track-line',wrap);
+  const fill=el('div','','track-fill',line);
+  const bike=el('span','🛵','track-bike',line);
+  const row=el('div','','track-steps',wrap);
+  const nodes=labels.map(lbl=>{
+    const s=el('div','','track-step',row);
+    el('span','','track-dot',s);
+    el('span',lbl,'',s);
+    return s;
+  });
+  const cancel=button('Cancel order',card,async()=>{const r=await api(`/api/orders/${id}/cancel`,{}),j=await r.json();say(r.ok?`Order #${id} cancelled.`:j.detail);if(r.ok){cancel.remove();history()}},'track-cancel');
   await lines(await api(`/api/orders/${id}/stream`),l=>{
     const s=JSON.parse(l.slice(6)).status,n=steps.indexOf(s);
-    label.textContent=`Order #${id}: ${s.replaceAll('_',' ')}\n`+steps.map((_,i)=>i<=n?'●':'○').join(' ');
+    badge.textContent=s.replaceAll('_',' ');
+    badge.className='track-status'+(s==='DELIVERED'?' delivered':n<0?' cancelled':'');
+    const pct=n<0?0:(n/(steps.length-1))*100;
+    fill.style.width=pct+'%';
+    bike.style.left=pct+'%';
+    bike.style.display=n<0?'none':'block';
+    nodes.forEach((node,i)=>{node.className='track-step'+(n>=0&&i<n?' done':n>=0&&i===n?' active':'')});
     if(n<0||n>1)cancel.remove();down();
   });
 }
 async function send(text){
   const message=text||$('msg').value.trim();if(!message||busy)return;
   busy=true;$('send').disabled=true;if(!text)$('msg').value='';actions?.remove();say(message,'me');
-  const typing=say('● ● ●','dots');let preview=false;
+  const typing=createTyping();let preview=false;
   try{
     await lines(await api('/api/chat',{message}),l=>{
       const e=JSON.parse(l);
       if(e.type==='tool'){const d=el('details','','',$('log'));el('summary',(e.ok?'✓ ':'✗ ')+e.name.replaceAll('_',' '),'pill',d);el('code',JSON.stringify(e.args),'',d);$('log').append(typing)}
-      if(e.type==='reply'){typing.remove();say(e.text)}
+      if(e.type==='reply'){typing.stop();say(e.text)}
       if(e.type==='preview')preview=true;
       if(e.type==='cart'){cart(e.cart);if(preview)confirmButtons()}
       if(e.type==='order'){track(e.order_id);history()}
       down();
     });
   }catch{say('Connection problem. Please try again.')}
-  typing.remove();busy=false;$('send').disabled=false;
+  finally{typing.stop();busy=false;$('send').disabled=false}
 }
 $('msg').onkeydown=e=>{if(e.key==='Enter')send()};
 </script>
