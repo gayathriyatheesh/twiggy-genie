@@ -40,6 +40,8 @@ def search_restaurants(conn, user, cuisine=None, veg_only=False, max_price=None,
         "where r.city = %s and r.is_open order by d.rating desc",
         (user["city"],),
     ).fetchall()
+    skip = {"jain", "veg", "vegetarian", "vegan", "gluten", "dairy", "soy", "free", "food", "light", "spicy", "lunch", "dinner"}
+    words = [w.removesuffix("s") for w in (query or "").lower().replace("-", " ").split() if w not in skip]
     found = {}
     for d in rows:
         eta = d["prep_minutes"] + travel_minutes(d["lat"], d["lng"], user["lat"], user["lng"])
@@ -49,7 +51,7 @@ def search_restaurants(conn, user, cuisine=None, veg_only=False, max_price=None,
                 or (max_price is not None and d["price"] > max_price)
                 or (min_rating is not None and float(d["rating"]) < min_rating)
                 or (max_eta is not None and eta > max_eta)
-                or (query and query.lower() not in d["name"].lower())):
+                or not all(w in f"{d['name']} {d['rname']}".lower() for w in words)):
             continue
         r = found.setdefault(d["rid"], {
             "restaurant_id": d["rid"], "name": d["rname"], "cuisine": d["cuisine"],
@@ -61,13 +63,15 @@ def search_restaurants(conn, user, cuisine=None, veg_only=False, max_price=None,
 
 
 def get_menu(conn, user, restaurant_id):
-    r = conn.execute("select id, name, is_open from restaurants where id = %s",
-                     (restaurant_id,)).fetchone()
+    r = conn.execute(   # accepts an id, or an exact name in the user's city
+        "select id, name, is_open from restaurants where id = %s "
+        "or (lower(name) = lower(%s) and city = %s) order by id limit 1",
+        (restaurant_id, restaurant_id, user["city"])).fetchone()
     if not r:
         raise RuleError("restaurant not found")
     dishes = conn.execute(
         "select id, name, price, veg_type, jain_friendly, allergens, spice_level "
-        "from dishes where restaurant_id = %s order by id", (restaurant_id,)).fetchall()
+        "from dishes where restaurant_id = %s order by id", (r["id"],)).fetchall()
     return {"restaurant_id": r["id"], "name": r["name"], "is_open": r["is_open"],
             "dishes": [{**d, "violations": dish_violations(user, d)} for d in dishes]}
 
