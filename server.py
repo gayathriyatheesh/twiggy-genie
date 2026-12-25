@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from agent import build_agent_router
 from auth import user_for_token
 from db import connect
-from main import app
+from main import app, current_user
 from mcp_server import mcp, token_of
 
 # host 0.0.0.0 stops the SDK rejecting our public hostname; every request needs a token.
@@ -34,4 +35,5 @@ async def lifespan(_):
 
 
 app.router.lifespan_context = lifespan
+app.include_router(build_agent_router(current_user))  # before the mount
 app.mount("/", mcp_app)

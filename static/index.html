@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>
+body{font:15px system-ui;margin:0 auto;max-width:860px;padding:16px}input,select,button{font:inherit;padding:8px;margin:3px 0}
+#app{display:none;gap:16px;flex-wrap:wrap}#chat{flex:2;min-width:280px}#side{flex:1;min-width:200px}
+#log div{white-space:pre-wrap;padding:8px;margin:6px 0;border-radius:8px;background:#f2f2f2}#log .me{background:#ffe8d6}#log .tool{font:12px monospace;background:none}
+#msg{width:75%}#auth input,#auth select{display:block;width:280px}
+</style>
+<h2>Twiggy Genie</h2>
+<div id="auth">
+<input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)">
+<p>New here? Fill these too, then Sign up.</p>
+<select id="diet"><option value="veg">Veg</option><option value="nonveg">Non-veg</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select>
+<select id="city"><option>Bengaluru<option>Chennai<option>Delhi<option>Hyderabad<option>Mumbai<option>Pune</select>
+<input id="allergens" placeholder="Allergens, e.g. peanut, dairy"><input id="address" placeholder="Address"><input id="budget" type="number" value="500">
+<button onclick="enter('login')">Log in</button> <button onclick="enter('signup')">Sign up</button> <p id="err"></p></div>
+<div id="app"><div id="chat"><div id="log"></div><input id="msg" placeholder="Something spicy under ₹300"> <button id="send" onclick="send()">Send</button></div>
+<div id="side"><h3>Cart</h3><div id="cart">Empty</div></div></div>
+<script>
+let token; const $=id=>document.getElementById(id);
+const post=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+function add(text,cls){const d=document.createElement('div');d.textContent=text;d.className=cls||'';$('log').append(d);d.scrollIntoView()}
+async function enter(kind){
+  const b={email:$('email').value,password:$('password').value};
+  if(kind==='signup')Object.assign(b,{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value,
+    allergens:$('allergens').value.split(',').map(s=>s.trim()).filter(Boolean)});
+  const r=await post('/api/auth/'+kind,b),j=await r.json();
+  if(!r.ok){$('err').textContent=typeof j.detail==='string'?j.detail:'Check your details (password needs 8+ characters).';return}
+  token=j.token;$('auth').style.display='none';$('app').style.display='flex';
+}
+function show(e){
+  if(e.type==='tool')add((e.ok?'✓ ':'✗ ')+e.name+' '+JSON.stringify(e.args),'tool');
+  if(e.type==='reply')add(e.text);
+  if(e.type==='cart')$('cart').textContent=e.cart.items.length?e.cart.items.map(i=>i.quantity+' x '+i.name).join(', ')+' · Total ₹'+e.cart.total:'Empty';
+}
+async function send(){
+  const message=$('msg').value.trim();if(!message||$('send').disabled)return;
+  $('msg').value='';$('send').disabled=true;add(message,'me');
+  try{
+    const reader=(await post('/api/chat',{message})).body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+    for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;
+      const lines=buf.split('\n');buf=lines.pop();lines.forEach(l=>show(JSON.parse(l)))}
+  }catch{add('Connection problem. Please try again.')}
+  $('send').disabled=false;
+}
+$('msg').onkeydown=e=>{if(e.key==='Enter')send()};
+</script>
